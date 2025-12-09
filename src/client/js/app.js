@@ -37,10 +37,23 @@ export function initApp() {
             departureDate
         });
 
-        // Aquí más adelante:
-        // - validaremos mejor los datos
-        // - llamaremos a nuestro backend para obtener info del viaje/clima
-        
+        fetch("http://localhost:8081/api/trip", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                destination,
+                departureDate,
+            }),
+        })
+        .then((res) => res.json())
+        .then((data) => {
+            console.log("Trip API response:", data);
+        })
+        .catch((err) => {
+            console.error("Error calling /api/trip from form:", err);
+        });
     });
 }
 
