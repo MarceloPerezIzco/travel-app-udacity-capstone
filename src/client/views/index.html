@@ -8,7 +8,20 @@
     <main>
       <h1>Travel App</h1>
       <p>Plan your next trip and check the weather forecast.</p>
-      <div id="app"></div>
+      <form id="trip-form">
+        <div>
+            <label for="destination">Destination</label>
+            <input type="text" name="destination" id="destination" placeholder="e.g Rome, Italy" required>
+        </div>
+        <div>
+            <label for="departure-date">Departure date</label>
+            <input type="date" name="departure-date" id="departure-date" required>
+        </div>
+        <button type="submit">Get trip info</button>
+      </form>
+      <section id="trip-result">
+        <!-- Here we'll render the trip summary and weather -->
+      </section>
     </main>
   </body>
 </html>
