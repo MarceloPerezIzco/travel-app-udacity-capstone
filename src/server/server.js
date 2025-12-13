@@ -22,13 +22,53 @@ app.get("/api/health", (req, res) => {
   res.json({ ok: true });
 });
 
-app.post("/api/trip", (req, res) => {
+app.post("/api/trip", async (req, res) => {
   console.log("BODY:", req.body);
 
   const destination = req.body.destination;
   const departureDate = req.body.departureDate;
 
-  res.json({ destination, departureDate });
+  const geonamesUsername = process.env.GEONAMES_USERNAME;
+
+  const baseURL = "http://api.geonames.org/searchJSON";
+  const queryURL = `?q=${encodeURIComponent(destination)}&maxRows=1&username=${geonamesUsername}`;
+  const geonamesUrl = baseURL + queryURL;
+
+  console.log("GeoNames URL;", geonamesUrl);
+
+  try {
+    const geoResponse = await fetch(geonamesUrl);
+    const geoData = await geoResponse.json();
+
+    console.log("GeoNames DATA:", geoData);
+
+    const firstResult = geoData.geonames && geoData.geonames[0];
+
+    if(!firstResult) {
+        return res.status(404).json({error: "No location found for destination"});
+    }
+
+    const city = firstResult.name || firstResult.toponymName || destination;
+    const country = firstResult.countryName;
+    const lat = firstResult.lat;
+    const lng = firstResult.lng;
+    
+    res.json({ 
+        destination, 
+        departureDate,
+        location: {
+            city,
+            country,
+            lat,
+            lng,
+        },
+    });
+  } catch (error) {
+    console.error("Error calling GeoNames:", error);
+    res.status(500).json({error: "Failed to fetch location data"});
+  }
+  
+
 });
 
 // start server

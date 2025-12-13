@@ -50,6 +50,22 @@ export function initApp() {
         .then((res) => res.json())
         .then((data) => {
             console.log("Trip API response:", data);
+
+            const resultSection = document.querySelector("#trip-result");
+            if (!resultSection) return;
+
+            const location = data.location || {};
+
+            resultSection.innerHTML = `
+                <h2>Trip summary</h2>
+                <p><strong>Destination (input):</strong> ${data.destination}</p>
+                <p><strong>Departure date:</strong> ${data.departureDate}</p>
+                <h3>Location details</h3>
+                <p><strong>City:</strong> ${location.city ?? "N/A"}</p>
+                <p><strong>Country:</strong> ${location.country ?? "N/A"}</p>
+                <p><strong>Latitude:</strong> ${location.lat ?? "N/A"}</p>
+                <p><strong>Longitude:</strong> ${location.lng ?? "N/A"}</p>
+            `;
         })
         .catch((err) => {
             console.error("Error calling /api/trip from form:", err);
