@@ -55,16 +55,30 @@ export function initApp() {
             if (!resultSection) return;
 
             const location = data.location || {};
+            const weather = data.weather || {};
 
             resultSection.innerHTML = `
                 <h2>Trip summary</h2>
                 <p><strong>Destination (input):</strong> ${data.destination}</p>
                 <p><strong>Departure date:</strong> ${data.departureDate}</p>
+
                 <h3>Location details</h3>
                 <p><strong>City:</strong> ${location.city ?? "N/A"}</p>
                 <p><strong>Country:</strong> ${location.country ?? "N/A"}</p>
                 <p><strong>Latitude:</strong> ${location.lat ?? "N/A"}</p>
                 <p><strong>Longitude:</strong> ${location.lng ?? "N/A"}</p>
+
+                <h3>Weather forecast</h3>
+                <p><strong>Date:</strong> ${weather.date ?? "N/A"}</p>
+                <p><strong>Description:</strong> ${weather.description ?? "N/A"}</p>
+                <p><strong>Temperature:</strong> ${
+                weather.temp != null ? weather.temp + " °C" : "N/A"
+                }</p>
+                <p><strong>Min / Max:</strong> ${
+                weather.minTemp != null && weather.maxTemp != null
+                    ? weather.minTemp + " °C / " + weather.maxTemp + " °C"
+                    : "N/A"
+                }</p>
             `;
         })
         .catch((err) => {
