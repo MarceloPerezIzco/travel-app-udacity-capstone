@@ -56,6 +56,23 @@ export function initApp() {
 
             const location = data.location || {};
             const weather = data.weather || {};
+            const image = data.image || null;
+
+            let imageHtml = "";
+
+            if (image && image.url) {
+            imageHtml = `
+                <h3>Destination image</h3>
+                <figure>
+                <img src="${image.url}" alt="${image.alt || "Trip destination"}" />
+                ${
+                    image.photographer
+                    ? `<figcaption>Photo by ${image.photographer} (Pixabay)</figcaption>`
+                    : ""
+                }
+                </figure>
+            `;
+            }
 
             resultSection.innerHTML = `
                 <h2>Trip summary</h2>
@@ -79,6 +96,8 @@ export function initApp() {
                     ? weather.minTemp + " °C / " + weather.maxTemp + " °C"
                     : "N/A"
                 }</p>
+
+                ${imageHtml}
             `;
         })
         .catch((err) => {

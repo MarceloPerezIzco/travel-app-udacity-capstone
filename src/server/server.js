@@ -69,6 +69,33 @@ app.post("/api/trip", async (req, res) => {
     console.log("Weatherbit first day:", firstDay);
     console.log("Weatherbit first day weather:", firstDay && firstDay.weather);
 
+    const pixabayApiKey = process.env.PIXABAY_API_KEY;
+    const pixabayBaseURL = "https://pixabay.com/api/";
+    const pixabayQuery = `?key=${pixabayApiKey}&q=${encodeURIComponent(
+      `${city} ${country}`
+    )}&image_type=photo&category=places&orientation=horizontal`;
+    const pixabayUrl = pixabayBaseURL + pixabayQuery;
+
+    console.log("Pixabay URL:", pixabayUrl);
+
+    const pixabayResponse = await fetch(pixabayUrl);
+    const pixabayData = await pixabayResponse.json();
+
+    console.log("Pixabay DATA:", pixabayData);
+
+    const firstImage = pixabayData.hits && pixabayData.hits[0];
+
+    let image = null;
+
+    if (firstImage) {
+      image = {
+        url: firstImage.webformatURL,
+        alt: firstImage.tags,
+        photographer: firstImage.user,
+        sourcePage: firstImage.pageURL,
+      };
+    }
+
     if (!firstDay) {
       return res.status(500).json({ error: "No weather data available" });
     }
@@ -92,6 +119,7 @@ app.post("/api/trip", async (req, res) => {
         lng,
       },
       weather,
+      image,
     });
   } catch (error) {
     console.error("Error calling GeoNames:", error);
