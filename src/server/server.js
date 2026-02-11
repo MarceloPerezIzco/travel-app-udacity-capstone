@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { calculateDaysUntilTrip } from "./utils/dateHelpers.js";
+
 
 dotenv.config();
 
@@ -28,6 +30,9 @@ app.post("/api/trip", async (req, res) => {
   const destination = req.body.destination;
   const departureDate = req.body.departureDate;
 
+  const daysUntilTrip = calculateDaysUntilTrip(departureDate);
+  console.log("Days until trip:", daysUntilTrip);
+
   const geonamesUsername = process.env.GEONAMES_USERNAME;
 
   const baseURL = "http://api.geonames.org/searchJSON";
@@ -54,9 +59,9 @@ app.post("/api/trip", async (req, res) => {
     const lng = firstResult.lng;
 
     const weatherbitApiKey = process.env.WEATHERBIT_API_KEY;
-    const weathetbitBaseUrl = "https://api.weatherbit.io/v2.0/forecast/daily";
-    const weatherbitQuery = `?lat=${lat}&lon=${lng}&key=${weatherbitApiKey}&days=1`;
-    const weatherbitUrl = weathetbitBaseUrl + weatherbitQuery;
+    const weatherbitBaseUrl = "https://api.weatherbit.io/v2.0/forecast/daily";
+    const weatherbitQuery = `?lat=${lat}&lon=${lng}&key=${weatherbitApiKey}&days=16`;
+    const weatherbitUrl = weatherbitBaseUrl + weatherbitQuery;
 
     console.log("Weatherbit URL:", weatherbitUrl);
 
@@ -65,9 +70,32 @@ app.post("/api/trip", async (req, res) => {
 
     console.log("Weatherbit DATA:", weatherData);
 
-    const firstDay = weatherData.data && weatherData.data[0];
-    console.log("Weatherbit first day:", firstDay);
-    console.log("Weatherbit first day weather:", firstDay && firstDay.weather);
+    // asegurarnos de que hay data
+    if (!Array.isArray(weatherData.data) || weatherData.data.length === 0) {
+      return res.status(500).json({ error: "No weather data available" });
+    }
+
+    let forecastIndex = 0;
+
+    if (
+      typeof daysUntilTrip === "number" &&
+      daysUntilTrip >= 0
+    ) {
+      forecastIndex = Math.min(daysUntilTrip, weatherData.data.length - 1);
+    }
+
+    const forecastDay = weatherData.data[forecastIndex];
+    console.log("Weatherbit chosen day:", forecastDay);
+
+    const weather = forecastDay
+      ? {
+          date: forecastDay.valid_date,
+          description: forecastDay.weather?.description,
+          temp: forecastDay.temp,
+          minTemp: forecastDay.min_temp,
+          maxTemp: forecastDay.max_temp,
+        }
+      : null;
 
     const pixabayApiKey = process.env.PIXABAY_API_KEY;
     const pixabayBaseURL = "https://pixabay.com/api/";
@@ -95,23 +123,11 @@ app.post("/api/trip", async (req, res) => {
         sourcePage: firstImage.pageURL,
       };
     }
-
-    if (!firstDay) {
-      return res.status(500).json({ error: "No weather data available" });
-    }
-
-    const weather = {
-      date: firstDay.valid_date,
-      temp: firstDay.temp,
-      minTemp: firstDay.min_temp,
-      maxTemp: firstDay.max_temp,
-      description: firstDay.weather?.description,
-      icon: firstDay.weather?.icon,
-    };
     
     res.json({
       destination,
       departureDate,
+      daysUntilTrip,
       location: {
         city,
         country,

@@ -57,6 +57,21 @@ export function initApp() {
             const location = data.location || {};
             const weather = data.weather || {};
             const image = data.image || null;
+            const daysUntilTrip = data.daysUntilTrip;
+
+            let countdownText = "Trip date not available";
+
+            if (typeof daysUntilTrip === "number") {
+                if (daysUntilTrip > 0) {
+                    countdownText = `Your trip is in ${daysUntilTrip} day${daysUntilTrip === 1 ? "" : "s"}.`;
+                } else if (daysUntilTrip === 0) {
+                    countdownText = "Your trip is today!";
+                } else {
+                    countdownText = `This trip date was ${Math.abs(daysUntilTrip)} day${
+                    Math.abs(daysUntilTrip) === 1 ? "" : "s"
+                    } ago.`;
+                }
+            }
 
             let imageHtml = "";
 
@@ -78,6 +93,7 @@ export function initApp() {
                 <h2>Trip summary</h2>
                 <p><strong>Destination (input):</strong> ${data.destination}</p>
                 <p><strong>Departure date:</strong> ${data.departureDate}</p>
+                <p><strong>Countdown:</strong> ${countdownText}</p>
 
                 <h3>Location details</h3>
                 <p><strong>City:</strong> ${location.city ?? "N/A"}</p>
