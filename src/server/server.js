@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { fetchLocationFromGeonames } from "./services/geonamesService.js";
 import { calculateDaysUntilTrip } from "./utils/dateHelpers.js";
+import { fetchForecastFromWeatherbit } from "./services/weatherbitService.js";
 
 const app = express();
 const PORT = process.env.PORT || 8081;
@@ -35,45 +36,11 @@ app.post("/api/trip", async (req, res) => {
         const location = await fetchLocationFromGeonames(destination);
         const { city, country, lat, lng } = location;
 
-        const weatherbitApiKey = process.env.WEATHERBIT_API_KEY;
-        const weatherbitBaseUrl = "https://api.weatherbit.io/v2.0/forecast/daily";
-        const weatherbitQuery = `?lat=${lat}&lon=${lng}&key=${weatherbitApiKey}&days=16`;
-        const weatherbitUrl = weatherbitBaseUrl + weatherbitQuery;
-
-        console.log("Weatherbit URL:", weatherbitUrl);
-
-        const weatherResponse = await fetch(weatherbitUrl);
-        const weatherData = await weatherResponse.json();
-
-        console.log("Weatherbit DATA:", weatherData);
-
-        // asegurarnos de que hay data
-        if (!Array.isArray(weatherData.data) || weatherData.data.length === 0) {
-            return res.status(500).json({ error: "No weather data available" });
-        }
-
-        let forecastIndex = 0;
-
-        if (
-            typeof daysUntilTrip === "number" && daysUntilTrip >= 0
-        ) {
-            forecastIndex = Math.min(daysUntilTrip, weatherData.data.length - 1);
-        }
-
-        const forecastDay = weatherData.data[forecastIndex];
-
-        console.log("Weatherbit chosen day:", forecastDay);
-
-
-        const weather = forecastDay
-            ? {
-                date: forecastDay.valid_date,
-                description: forecastDay.weather?.description,
-                temp: forecastDay.temp,
-                minTemp: forecastDay.min_temp,
-                maxTemp: forecastDay.max_temp,
-            }
-            : null;
+        const weather = await fetchForecastFromWeatherbit({
+            lat,
+            lng,
+            departureDate,
+        });
 
         const pixabayApiKey = process.env.PIXABAY_API_KEY;
         const pixabayBaseURL = "https://pixabay.com/api/";
@@ -106,12 +73,7 @@ app.post("/api/trip", async (req, res) => {
             destination,
             departureDate,
             daysUntilTrip,
-            location: {
-                city,
-                country,
-                lat,
-                lng,
-            },
+            location,
             weather,
             image,
         });
