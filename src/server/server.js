@@ -3,6 +3,7 @@ import cors from "cors";
 import { fetchLocationFromGeonames } from "./services/geonamesService.js";
 import { calculateDaysUntilTrip } from "./utils/dateHelpers.js";
 import { fetchForecastFromWeatherbit } from "./services/weatherbitService.js";
+import { fetchImageFromPixabay } from "./services/pixabayService.js";
 
 const app = express();
 const PORT = process.env.PORT || 8081;
@@ -32,7 +33,6 @@ app.post("/api/trip", async (req, res) => {
     console.log("Days until trip:", daysUntilTrip);
 
     try {
-
         const location = await fetchLocationFromGeonames(destination);
         const { city, country, lat, lng } = location;
 
@@ -42,32 +42,7 @@ app.post("/api/trip", async (req, res) => {
             departureDate,
         });
 
-        const pixabayApiKey = process.env.PIXABAY_API_KEY;
-        const pixabayBaseURL = "https://pixabay.com/api/";
-        const pixabayQuery = `?key=${pixabayApiKey}&q=${encodeURIComponent(
-            `${city} ${country}`
-        )}&image_type=photo&category=places&orientation=horizontal`;
-        const pixabayUrl = pixabayBaseURL + pixabayQuery;
-
-        console.log("Pixabay URL:", pixabayUrl);
-
-        const pixabayResponse = await fetch(pixabayUrl);
-        const pixabayData = await pixabayResponse.json();
-
-        console.log("Pixabay DATA:", pixabayData);
-
-        const firstImage = pixabayData.hits && pixabayData.hits[0];
-
-        let image = null;
-
-        if (firstImage) {
-            image = {
-                url: firstImage.webformatURL,
-                alt: firstImage.tags,
-                photographer: firstImage.user,
-                sourcePage: firstImage.pageURL,
-            };
-        }
+        const image = await fetchImageFromPixabay({ city, country });
 
         res.json({
             destination,
