@@ -59,6 +59,12 @@ export function initApp() {
             const image = data.image || null;
             const daysUntilTrip = data.daysUntilTrip;
 
+            const isSameDate =
+            weather &&
+            weather.date &&
+            data.departureDate &&
+            weather.date === data.departureDate;
+
             let countdownText = "Trip date not available";
 
             if (typeof daysUntilTrip === "number") {
@@ -102,7 +108,15 @@ export function initApp() {
                 <p><strong>Longitude:</strong> ${location.lng ?? "N/A"}</p>
 
                 <h3>Weather forecast</h3>
-                <p><strong>Date:</strong> ${weather.date ?? "N/A"}</p>
+                <p><strong>Date:</strong> 
+                    ${weather.date ?? "N/A"}
+                    ${
+                        !weather.date || isSameDate
+                        ? ""
+                        : " (closest available forecast date to your departure)"
+                    }
+                </p>
+
                 <p><strong>Description:</strong> ${weather.description ?? "N/A"}</p>
                 <p><strong>Temperature:</strong> ${
                 weather.temp != null ? weather.temp + " °C" : "N/A"
