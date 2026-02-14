@@ -1,7 +1,3 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-
 const geonamesBaseUrl = "http://api.geonames.org/searchJSON";
 
 export async function fetchLocationFromGeonames(destination) {
@@ -23,8 +19,6 @@ export async function fetchLocationFromGeonames(destination) {
     }
 
     const geoData = await geoResponse.json();
-
-    console.log("GeoNames DATA:", geoData);
 
     const firstResult = geoData.geonames && geoData.geonames[0];
 

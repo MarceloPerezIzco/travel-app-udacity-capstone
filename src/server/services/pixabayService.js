@@ -1,7 +1,3 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-
 const pixabayBaseURL = "https://pixabay.com/api/";
 
 export async function fetchImageFromPixabay({ city, country }) {
@@ -25,7 +21,6 @@ export async function fetchImageFromPixabay({ city, country }) {
     }
 
     const pixabayData = await pixabayResponse.json();
-    console.log("Pixabay DATA:", pixabayData);
 
     const firstImage = pixabayData.hits && pixabayData.hits[0];
 

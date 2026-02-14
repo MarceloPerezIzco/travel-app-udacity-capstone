@@ -1,9 +1,12 @@
 import express from "express";
 import cors from "cors";
+import dotenv from "dotenv";
 import { fetchLocationFromGeonames } from "./services/geonamesService.js";
 import { calculateDaysUntilTrip } from "./utils/dateHelpers.js";
 import { fetchForecastFromWeatherbit } from "./services/weatherbitService.js";
 import { fetchImageFromPixabay } from "./services/pixabayService.js";
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8081;
@@ -24,13 +27,10 @@ app.get("/api/health", (req, res) => {
 });
 
 app.post("/api/trip", async (req, res) => {
-    console.log("BODY:", req.body);
-
     const destination = req.body.destination;
     const departureDate = req.body.departureDate;
 
     const daysUntilTrip = calculateDaysUntilTrip(departureDate);
-    console.log("Days until trip:", daysUntilTrip);
 
     try {
         const location = await fetchLocationFromGeonames(destination);
