@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "start": "node src/server/server.js",
     "dev": "webpack serve --config webpack.dev.js"
   },
@@ -18,8 +18,10 @@
     "express": "^5.1.0"
   },
   "devDependencies": {
+    "babel-jest": "^30.2.0",
     "css-loader": "^7.1.2",
     "html-webpack-plugin": "^5.6.5",
+    "jest": "^30.2.0",
     "sass": "^1.94.2",
     "sass-loader": "^16.0.6",
     "style-loader": "^4.0.0",
