@@ -1,3 +1,5 @@
+import path from "path";
+import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -11,9 +13,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 8081;
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.resolve(__dirname, "../../dist");
+
 // middlewares
 app.use(cors());
 app.use(express.json());
+
+app.use(express.static(distPath));
 
 //simple logger
 app.use((req, res, next) => {
@@ -58,6 +66,10 @@ app.post("/api/trip", async (req, res) => {
     }
 
 
+});
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(distPath, "index.html"));
 });
 
 export { app };
