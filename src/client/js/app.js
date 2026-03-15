@@ -1,3 +1,21 @@
+export function getCountdownText(daysUntilTrip) {
+  if (typeof daysUntilTrip !== "number") {
+    return "Trip date not available";
+  }
+
+  if (daysUntilTrip > 0) {
+    return `Your trip is in ${daysUntilTrip} day${daysUntilTrip === 1 ? "" : "s"}.`;
+  }
+
+  if (daysUntilTrip === 0) {
+    return "Your trip is today!";
+  }
+
+  return `This trip date was ${Math.abs(daysUntilTrip)} day${
+    Math.abs(daysUntilTrip) === 1 ? "" : "s"
+  } ago.`;
+}
+
 export function initApp() {
   console.log("App initialized ✅");
 
@@ -58,26 +76,13 @@ export function initApp() {
             const weather = data.weather || {};
             const image = data.image || null;
             const daysUntilTrip = data.daysUntilTrip;
+            const countdownText = getCountdownText(daysUntilTrip);
 
             const isSameDate =
             weather &&
             weather.date &&
             data.departureDate &&
             weather.date === data.departureDate;
-
-            let countdownText = "Trip date not available";
-
-            if (typeof daysUntilTrip === "number") {
-                if (daysUntilTrip > 0) {
-                    countdownText = `Your trip is in ${daysUntilTrip} day${daysUntilTrip === 1 ? "" : "s"}.`;
-                } else if (daysUntilTrip === 0) {
-                    countdownText = "Your trip is today!";
-                } else {
-                    countdownText = `This trip date was ${Math.abs(daysUntilTrip)} day${
-                    Math.abs(daysUntilTrip) === 1 ? "" : "s"
-                    } ago.`;
-                }
-            }
 
             let imageHtml = "";
 
@@ -135,5 +140,3 @@ export function initApp() {
         });
     });
 }
-
-document.addEventListener("DOMContentLoaded", initApp);

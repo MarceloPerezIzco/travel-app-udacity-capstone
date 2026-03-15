@@ -60,7 +60,11 @@ app.post("/api/trip", async (req, res) => {
 
 });
 
+export { app };
+
 // start server
-app.listen(PORT, () => {
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
     console.log(`API running on http://localhost:${PORT}`);
-});
+  });
+}

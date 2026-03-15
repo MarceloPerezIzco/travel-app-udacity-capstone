@@ -1,4 +1,4 @@
 import "./styles/style.scss";
-import "./js/app.js";
+import { initApp } from "./js/app.js";
 
-console.log("Client bundle loaded ✅");
+document.addEventListener("DOMContentLoaded", initApp);
