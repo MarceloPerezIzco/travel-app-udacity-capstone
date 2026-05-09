@@ -17,22 +17,10 @@ export function getCountdownText(daysUntilTrip) {
 }
 
 export function initApp() {
-  console.log("App initialized ✅");
-
-  //health check
-  fetch("http://localhost:8081/api/health")
-    .then((res) => res.json())
-    .then((data) => {
-        console.log("API health response:", data);
-    })
-    .catch((err) => {
-        console.log("Error calling API:", err);
-    });
 
     //form handling
     const form = document.querySelector("#trip-form");
     if (!form) {
-        console.log("Trip form NOT found in DOM");
         return;
     }
 
@@ -50,11 +38,6 @@ export function initApp() {
         const destination = destinationInput.value.trim();
         const departureDate = departureDateInput.value;
 
-        console.log("Trip form submitted:", {
-            destination,
-            departureDate
-        });
-
         fetch("http://localhost:8081/api/trip", {
             method: "POST",
             headers: {
@@ -67,9 +50,9 @@ export function initApp() {
         })
         .then((res) => res.json())
         .then((data) => {
-            console.log("Trip API response:", data);
 
             const resultSection = document.querySelector("#trip-result");
+
             if (!resultSection) return;
 
             const location = data.location || {};
@@ -88,55 +71,94 @@ export function initApp() {
 
             if (image && image.url) {
             imageHtml = `
-                <h3>Destination image</h3>
-                <figure>
-                <img src="${image.url}" alt="${image.alt || "Trip destination"}" />
-                ${
-                    image.photographer
-                    ? `<figcaption>Photo by ${image.photographer} (Pixabay)</figcaption>`
-                    : ""
-                }
-                </figure>
+                <div class="results-image__card">
+                    <h3 class="results__subtitle">Destination image</h3>
+                    <figure>
+                    <img src="${image.url}" alt="${image.alt || "Trip destination"}" />
+                    ${
+                        image.photographer
+                        ? `<figcaption>Photo by ${image.photographer} (Pixabay)</figcaption>`
+                        : ""
+                    }
+                    </figure>
+                </div>
             `;
             }
 
             resultSection.innerHTML = `
-                <h2>Trip summary</h2>
-                <p><strong>Destination (input):</strong> ${data.destination}</p>
-                <p><strong>Departure date:</strong> ${data.departureDate}</p>
-                <p><strong>Countdown:</strong> ${countdownText}</p>
 
-                <h3>Location details</h3>
-                <p><strong>City:</strong> ${location.city ?? "N/A"}</p>
-                <p><strong>Country:</strong> ${location.country ?? "N/A"}</p>
-                <p><strong>Latitude:</strong> ${location.lat ?? "N/A"}</p>
-                <p><strong>Longitude:</strong> ${location.lng ?? "N/A"}</p>
+                <div class="results-header__card">
+                    <h2 id="results-title" class="results__title">Trip summary</h2>
+                    <p class="results__text">
+                        Your destination details, forecast, and image preview.
+                    </p>
+                </div>
 
-                <h3>Weather forecast</h3>
-                <p><strong>Date:</strong> 
-                    ${weather.date ?? "N/A"}
-                    ${
-                        !weather.date || isSameDate
-                        ? ""
-                        : " (closest available forecast date to your departure)"
-                    }
-                </p>
+                <div class="results-location__card">
+                    <h3 class="results__subtitle">Location details</h3>
+                    <p class="results__text"><strong>City:</strong> ${location.city ?? "N/A"}</p>
+                    <p class="results__text"><strong>Country:</strong> ${location.country ?? "N/A"}</p>
+                    <p class="results__text"><strong>Latitude:</strong> ${location.lat ?? "N/A"}</p>
+                    <p class="results__text"><strong>Longitude:</strong> ${location.lng ?? "N/A"}</p>
+                </div>
 
-                <p><strong>Description:</strong> ${weather.description ?? "N/A"}</p>
-                <p><strong>Temperature:</strong> ${
-                weather.temp != null ? weather.temp + " °C" : "N/A"
-                }</p>
-                <p><strong>Min / Max:</strong> ${
-                weather.minTemp != null && weather.maxTemp != null
-                    ? weather.minTemp + " °C / " + weather.maxTemp + " °C"
-                    : "N/A"
-                }</p>
+                <div class="results-destination__card">
+                    <h3 class="results__subtitle">Departure</h3>
+                    <p class="results__text"><strong>Departure date:</strong> ${data.departureDate}</p>
+                    <p class="results__text"><strong>Countdown:</strong> ${countdownText}</p>
+                </div>
+
+                <div class="results-forecast__card">
+                    <h3 class="results__subtitle">Weather forecast</h3>
+                    <p class="results__text">
+                        <strong>Date:</strong> 
+                        ${weather.date ?? "N/A"}
+                        ${
+                            !weather.date || isSameDate
+                            ? ""
+                            : " (closest available forecast date to your departure)"
+                        }
+                    </p>
+                    <p class="results__text">
+                        <strong>Description:</strong> 
+                        ${weather.description ?? "N/A"}
+                    </p>
+                    <p class="results__text">
+                        <strong>Temperature:</strong> 
+                        ${
+                            weather.temp != null ? weather.temp + " °C" : "N/A"
+                        }
+                    </p>
+                    <p class="results__text">
+                        <strong>Min / Max:</strong> 
+                        ${
+                            weather.minTemp != null && weather.maxTemp != null
+                            ? weather.minTemp + " °C / " + weather.maxTemp + " °C"
+                            : "N/A"
+                        }
+                    </p>
+                </div>
 
                 ${imageHtml}
+
             `;
+
         })
         .catch((err) => {
             console.error("Error calling /api/trip from form:", err);
+
+            const resultSection = document.querySelector("#trip-result");
+
+            if (resultSection) {
+                resultSection.innerHTML = `
+                <div class="results-header__card">
+                    <h2 id="results-title" class="results__title">Something went wrong</h2>
+                    <p class="results__text">
+                    We could not build your trip summary. Please check the destination and try again.
+                    </p>
+                </div>
+                `;
+            }
         });
     });
 }

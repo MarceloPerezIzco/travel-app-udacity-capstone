@@ -2,26 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Travel App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
   </head>
   <body>
-    <main>
-      <h1>Travel App</h1>
-      <p>Plan your next trip and check the weather forecast.</p>
-      <form id="trip-form">
-        <div>
-            <label for="destination">Destination</label>
-            <input type="text" name="destination" id="destination" placeholder="e.g Rome, Italy" required>
+    <main class="page">
+      <section class="hero">
+        <div class="hero__card">
+          <h1 class="hero__title">Travel Planner</h1>
+          <p class="hero__text">Search a destination, pick your departure date, and get a useful
+            summary.</p>
         </div>
-        <div>
-            <label for="departure-date">Departure date</label>
-            <input type="date" name="departure-date" id="departure-date" required>
-        </div>
-        <button type="submit">Get trip info</button>
-      </form>
-      <section id="trip-result">
-        <!-- Here we'll render the trip summary and weather -->
       </section>
+
+      <section class="planner" aria-labelledby="planner-title">
+        <div class="planner__card">
+          <div class="planner__intro">
+            <h2 id="planner-title" class="planner__title">Where are you travelling next?</h2>
+          </div>
+
+          <form id="trip-form" class="trip-form">
+            <div class="trip-form__field">
+                <label for="destination" class="trip-form__label">Destination</label>
+                <input type="text" name="destination" id="destination" class="trip-form__input" placeholder="e.g Rome, Italy" autocomplete="off" required>
+            </div>
+  
+            <div class="trip-form__field">
+                <label for="departure-date" class="trip-form__label">Departure date</label>
+                <input type="date" name="departure-date" id="departure-date" class="trip-form__input" required>
+            </div>
+  
+            <div class="trip-form__actions">
+              <button type="submit" class="trip-form__button">Get trip info</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="results-title" aria-live="polite" id="trip-result">
+        <!-- Trip results HERE -->
+      </section>
+
     </main>
   </body>
 </html>
