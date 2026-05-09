@@ -15,11 +15,10 @@ export default {
   },
   devtool: "source-map",
   devServer: {
-    static: {
-      directory: path.resolve(__dirname, "dist"),
-    },
     port: 8080,
     open: true,
+    hot: false,
+    liveReload: true,
   },
   module: {
     rules: [
@@ -36,6 +35,7 @@ export default {
   plugins: [
   new HtmlWebpackPlugin({
     template: "./src/client/views/index.html",
+    cache: false,
   }),
 ],
 };
