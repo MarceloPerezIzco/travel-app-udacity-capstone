@@ -110,11 +110,40 @@ input {
 }
 
 .results-header__card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
   grid-column: 1/ -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.results__clear-button {
+  justify-self: end;
+  align-self: end;
+  min-height: 48px;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--color-one);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-one);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.results__clear-button:hover {
+  background: #242424;
+  color: #ffffff;
+}
+
+.results__clear-button:focus {
+  outline: 3px solid rgba(36, 36, 36, 0.25);
+  outline-offset: 3px;
+}
+
+.results__clear-button:active {
+  transform: translateY(1px);
 }
 
 .hero__card,
