@@ -112,12 +112,17 @@ input {
 .results-header__card {
   grid-column: 1/ -1;
   display: grid;
-  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+}
+
+.results-header__intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
 }
 
 .results__clear-button {
-  justify-self: end;
-  align-self: end;
   min-height: 48px;
   padding: 0.875rem 1.25rem;
   border: 1px solid var(--color-one);
@@ -190,6 +195,10 @@ input {
       font-size: 0.9rem;
     }
   }
+}
+
+.results-header__card.error {
+  background: var(--color-three);
 }
 
 .planner__intro {
@@ -313,6 +322,19 @@ input {
 
   .results {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .results-header__card {
+    grid-template-columns: 1fr auto;
+  }
+
+  .results-header__intro {
+    align-items: flex-start;
+  }
+
+  .results__clear-button {
+    justify-self: end;
+    align-self: end;
   }
 
 }

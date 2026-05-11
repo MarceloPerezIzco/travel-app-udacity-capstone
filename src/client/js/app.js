@@ -176,11 +176,13 @@ export function initApp() {
 
                 if (resultSection) {
                     resultSection.innerHTML = `
-                <div class="results-header__card">
-                    <h2 id="results-title" class="results__title">Something went wrong</h2>
-                    <p class="results__text">
-                    We could not build your trip summary. Please check the destination and try again.
-                    </p>
+                <div class="results-header__card error">
+                    <div class="results-header__intro">
+                        <h2 id="results-title" class="results__title">Something went wrong</h2>
+                        <p class="results__text">
+                        We could not build your trip summary. Please check the destination and try again.
+                        </p>
+                    </div>
                 </div>
                 `;
                 }
